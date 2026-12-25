@@ -8,8 +8,6 @@ Go outside in Kerbal Space Program without letting go of [FreeIva](https://githu
 - **The same keys.** Mouse, WASD, Shift and Ctrl, Q and E work outside like they do inside: walking, hopping on the Mun, ladders and flying.
 - **SAS and RCS for a kerbal.** With SAS on, the jetpack stops you from spinning and keeps you facing where you look. Moving is up to you: let go of the keys and you coast.
 
-It's KSP's own EVA underneath, so the jetpack has its normal strength and uses its normal fuel.
-
 ![Floating above the clouds in first person](docs/orbit.jpg)
 
 It goes well with [FreeBuildIVA](https://github.com/brycehub/FreeBuildIVA), which lets you build the inside of your ships. Neither needs the other.
