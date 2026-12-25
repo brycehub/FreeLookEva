@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace FreeBuildEVA
+{
+	/// <summary>Keeps the kerbal's own body out of the view. It still throws a shadow, and still shows up in its portrait.</summary>
+	class Hidden
+	{
+		readonly Dictionary<Renderer, ShadowCastingMode> renderers = new Dictionary<Renderer, ShadowCastingMode>(); // and how they were
+		KerbalEVA kerbal;
+		float next;
+		Quaternion lamp; bool hasLamp;
+		public Transform Head;
+		public Vector3 Eyes = new Vector3(0, .3f, .05f);
+
+		public void Start(KerbalEVA k)
+		{
+			kerbal = k; next = 0; hasLamp = false;
+			Head = Find(k.transform, "bn_headPivot_a01") ?? k.helmetTransform;
+			Camera.onPreCull += Before; Camera.onPostRender += After;
+			Collect();
+		}
+
+		public void Stop()
+		{
+			Camera.onPreCull -= Before; Camera.onPostRender -= After;
+			Show();
+			if (hasLamp && kerbal != null && kerbal.headLamp != null) kerbal.headLamp.transform.rotation = kerbal.transform.rotation * lamp;
+			renderers.Clear(); kerbal = null; hasLamp = false;
+		}
+
+		static Transform Find(Transform t, string name)
+		{
+			if (t.name == name) return t;
+			foreach (Transform c in t) { var f = Find(c, name); if (f != null) return f; }
+			return null;
+		}
+
+		void Collect() // again now and then: a chute, a tool or a jetpack may have been added
+		{
+			next = Time.realtimeSinceStartup + 1;
+			foreach (var r in kerbal.GetComponentsInChildren<Renderer>(true)) if ((r is MeshRenderer || r is SkinnedMeshRenderer) && !renderers.ContainsKey(r)) renderers.Add(r, r.shadowCastingMode);
+			Hide();
+		}
+
+		void Hide() { foreach (var r in renderers) if (r.Key != null) r.Key.shadowCastingMode = ShadowCastingMode.ShadowsOnly; }
+		void Show() { foreach (var r in renderers) if (r.Key != null) r.Key.shadowCastingMode = r.Value; }
+
+		bool Portrait(Camera c) { return kerbal != null && (c == kerbal.kerbalCam00 || c == kerbal.kerbalCam01 || c == kerbal.kerbalPortraitCamera); }
+		void Before(Camera c) { if (Portrait(c)) Show(); }
+		void After(Camera c) { if (Portrait(c)) Hide(); }
+
+		/// <summary>The headlamp shines where you look.</summary>
+		public void Lamp(Quaternion look)
+		{
+			if (Time.realtimeSinceStartup > next) Collect();
+			var l = kerbal.headLamp;
+			if (l == null) return;
+			if (!hasLamp) { lamp = Quaternion.Inverse(kerbal.transform.rotation) * l.transform.rotation; hasLamp = true; }
+			l.transform.rotation = look * lamp;
+		}
+	}
+}
