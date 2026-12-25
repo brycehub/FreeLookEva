@@ -1,3 +1,9 @@
+## 0.3.1
+
+- The helmet stays when you look down, instead of fading. It tilts along with your head, so you still see your body through the glass.
+- You look out from a bit higher in the helmet.
+- No more neck ring when you look down. With the helmet on, it's underneath that.
+
 ## 0.3.0
 
 - You're in the suit now. The helmet frames your view, and when you look down it fades and you see your own body: hands, boots and all, in whichever suit you're wearing. `body` and `helmet` in `Settings.cfg` switch them off.

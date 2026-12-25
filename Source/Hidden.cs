@@ -49,12 +49,13 @@ namespace FreeLookEva
 		/// <summary>For the picture of your own suit: everything but the face, which you're looking out of.</summary>
 		public void Dress(bool body, bool helmet)
 		{
+			bool helmetOn = kerbal.helmetMesh != null && kerbal.helmetMesh.enabled && kerbal.helmetMesh.gameObject.activeInHierarchy; // it covers the neck ring
 			foreach (var r in renderers)
 			{
 				if (r.Key == null) continue;
 				string name = r.Key.name, on = r.Key.transform.parent == null ? "" : r.Key.transform.parent.name;
 				bool face = on.StartsWith("head0") || name.Contains("kerbalGirl_mesh"); // his and hers are named differently
-				r.Key.shadowCastingMode = face || (on.Contains("helmet") ? !helmet : !body) ? ShadowCastingMode.ShadowsOnly : r.Value;
+				r.Key.shadowCastingMode = face || (on.Contains("helmet") ? !helmet : !body) || (helmetOn && r.Key == kerbal.neckringMesh) ? ShadowCastingMode.ShadowsOnly : r.Value;
 			}
 		}
 

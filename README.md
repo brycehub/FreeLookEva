@@ -13,7 +13,7 @@ Go outside in Kerbal Space Program without letting go of [FreeIva](https://githu
 
 | | |
 |---|---|
-| ![Looking out through the helmet at the space center](docs/helmet.jpg) | ![Looking down at your own hands on a ladder on the Mun](docs/ladder.jpg) |
+| ![Looking out through the helmet at the space center](docs/helmet.jpg) | ![Looking down at your own hands and boots on a ladder](docs/ladder.jpg) |
 
 It goes well with [FreeBuildIVA](https://github.com/brycehub/FreeBuildIVA), which lets you build the inside of your ships. Neither needs the other.
 

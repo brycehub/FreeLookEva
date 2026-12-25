@@ -13,16 +13,18 @@ namespace FreeLookEva
 		const int Kerbals = 17; // KSP's layer for them
 		const float Closest = .01f, Furthest = 5;
 		const float Back = .17f; // further back in the helmet than the eyes, else its edge would only show from the corner of your eye
+		const float High = .03f; // and a bit higher, for as much edge above as below
 		const float Lean = .12f, Rise = .14f, Tilt = 20; // and forward and up when you look down, to see over the collar. Tilted a bit further, or your body would hide behind the navball
-		const float FadeFrom = 30, FadeTo = 50; // degrees down. The helmet's solid below the glass, it would hide the whole body
+		const float LeanFrom = 25, LeanTo = 50; // degrees down
+		const float OldNod = 50; // the old suit's helmet sits lower, and has to cover the neck
+		const float Nod = 12; // degrees. The helmet is solid below the glass and would hide your whole body, so beyond this it tilts along with your head
 		readonly Hidden body;
 		readonly CommandBuffer lay = new CommandBuffer { name = "FreeLookEva suit" };
 		readonly List<Renderer> others = new List<Renderer>();
 		Camera close, main;
-		readonly RenderTexture[] pictures = new RenderTexture[2]; // the body without and with the helmet
+		readonly RenderTexture[] pictures = new RenderTexture[2]; // the body, and the helmet that goes over it
 		readonly Material[] over = new Material[2];
 		readonly bool[] fresh = new bool[2]; // an old picture mustn't stay on the screen
-		float helmet; // how much of it is left to see
 		float sun = 1, nextLook; bool shaded;
 		bool ready, laid;
 
@@ -61,10 +63,10 @@ namespace FreeLookEva
 			ready = fresh[0] = fresh[1] = false;
 			if (close == null || main == null) return;
 			float down = Mathf.Asin(Mathf.Clamp(-Vector3.Dot(look * Vector3.forward, k.transform.up), -1, 1)) * Mathf.Rad2Deg;
-			float lean = settings.Body && !k.isRagdoll ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(FadeFrom, FadeTo, down)) : 0;
-			helmet = settings.Helmet ? 1 - lean : 0;
-			close.transform.position = eyes - look * Vector3.forward * Back * (1 - lean) + (k.transform.forward * Lean + k.transform.up * Rise) * lean;
-			close.transform.rotation = look * Quaternion.Euler(Mathf.Clamp(91 - down, 0, Tilt) * lean, 0, 0); // no further than straight down, there's only the neck to see
+			float lean = k.isRagdoll ? 0 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(LeanFrom, LeanTo, down));
+			float nod = k.part.partInfo.name.Contains("Vintage") ? OldNod : Nod;
+			float along = k.isRagdoll || down < 0 ? 0 : down - nod * (1 - Mathf.Exp(-down / nod)); // how far the helmet tilts with you
+			var tilted = look * Quaternion.Euler(-along, 0, 0);
 			close.fieldOfView = main.fieldOfView; close.aspect = main.aspect;
 			foreach (var v in FlightGlobals.VesselsLoaded) // somebody right behind a wall would show through it
 				if (v.isEVA && v != k.vessel && (v.transform.position - eyes).sqrMagnitude < (Furthest + 2) * (Furthest + 2))
@@ -80,8 +82,9 @@ namespace FreeLookEva
 			try
 			{
 				if (light != null) light.intensity = normal * sun;
-				if (helmet < 1 && settings.Body) Picture(0, settings.Body, false);
-				if (helmet > 0) Picture(1, settings.Body, true);
+				// the body no further than straight down, there's only the neck to see
+				if (settings.Body) Picture(0, eyes + (k.transform.forward * Lean + k.transform.up * Rise) * lean, look * Quaternion.Euler(Mathf.Clamp(91 - down, 0, Tilt) * lean, 0, 0));
+				if (settings.Helmet) Picture(1, eyes + tilted * new Vector3(0, High, -Back), tilted);
 				ready = true;
 			}
 			finally // whatever happens, the rest of the game gets its light and kerbals back
@@ -93,7 +96,7 @@ namespace FreeLookEva
 			}
 		}
 
-		void Picture(int i, bool withBody, bool withHelmet)
+		void Picture(int i, Vector3 from, Quaternion look)
 		{
 			int w = Mathf.Max(main.pixelWidth, 16), h = Mathf.Max(main.pixelHeight, 16);
 			var p = pictures[i];
@@ -102,7 +105,8 @@ namespace FreeLookEva
 				if (p != null) { p.Release(); Object.Destroy(p); }
 				p = pictures[i] = new RenderTexture(w, h, 24, RenderTextureFormat.ARGBHalf) { antiAliasing = 4, name = "FreeLookEva suit" };
 			}
-			body.Dress(withBody, withHelmet);
+			body.Dress(i == 0, i == 1);
+			close.transform.position = from; close.transform.rotation = look;
 			close.targetTexture = p;
 			close.Render();
 			fresh[i] = true;
@@ -113,7 +117,7 @@ namespace FreeLookEva
 			if (c != main || !ready || laid) return;
 			lay.Clear();
 			if (fresh[0]) lay.Blit(pictures[0], BuiltinRenderTextureType.CameraTarget, over[0]);
-			if (fresh[1]) { over[1].color = new Color(1, 1, 1, helmet); lay.Blit(pictures[1], BuiltinRenderTextureType.CameraTarget, over[1]); }
+			if (fresh[1]) lay.Blit(pictures[1], BuiltinRenderTextureType.CameraTarget, over[1]);
 			main.AddCommandBuffer(CameraEvent.AfterForwardAlpha, lay); // after everything in the world, before the effects
 			laid = true;
 		}
