@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	/// <summary>
 	/// SAS for a kerbal: the jetpack stops you from spinning and keeps you facing where you look. That's all it does, like on a ship:

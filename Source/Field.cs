@@ -2,7 +2,7 @@ using System;
 using System.Reflection.Emit;
 using HarmonyLib;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	/// <summary>Reads and writes a field that isn't public, without the cost of reflection.</summary>
 	public class Field<TOwner, T> where TOwner : class

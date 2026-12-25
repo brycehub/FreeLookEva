@@ -3,7 +3,7 @@ using HarmonyLib;
 using KSP.UI.Screens.Flight;
 using UnityEngine;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	[HarmonyPatch(typeof(FlightCamera), "LateUpdate")]
 	static class CameraPatch { static void Postfix(FlightCamera __instance) { if (View.Instance != null) View.Instance.PlaceCamera(__instance); } }

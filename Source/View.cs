@@ -3,7 +3,7 @@ using HarmonyLib;
 using UnityEngine;
 using Theirs = FreeIva.Settings;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	/// <summary>
 	/// First person outside. Holds where you look, puts the camera in the kerbal's head, and decides when that starts and ends.
@@ -122,7 +122,7 @@ namespace FreeBuildEVA
 			Level = HasUp(); free = Level ? 0 : 1;
 			hidden.Start(k);
 			if (!MapView.MapIsEnabled) CameraMouseLook.SetMouseLook(true);
-			Debug.Log("[FreeBuildEVA] first person: " + k.part.partInfo.title);
+			Debug.Log("[FreeLookEva] first person: " + k.part.partInfo.title);
 		}
 
 		/// <summary>Back to KSP's own camera.</summary>

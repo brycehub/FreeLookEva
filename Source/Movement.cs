@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	/// <summary>Turns the keys and the view into what KerbalEVA works with. Used in place of its own HandleMovementInput while you're in first person.</summary>
 	static class Movement

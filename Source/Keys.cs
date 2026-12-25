@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Theirs = FreeIva.Settings;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	/// <summary>FreeIva's keys, read the way KSP reads its own: nothing while something else has the keyboard.</summary>
 	public static class Keys

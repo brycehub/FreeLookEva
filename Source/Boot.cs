@@ -1,4 +1,4 @@
-// FreeBuildEVA: go outside with FreeIva's controls.
+// FreeLookEva: go outside with FreeIva's controls.
 // Inside, FreeIva moves you. Outside, this turns the same keys and the same mouse look into what KSP's own EVA code
 // expects, so walking, hopping, ladders, the jetpack and its fuel all stay KSP's.
 
@@ -8,12 +8,12 @@ using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 
-[assembly: AssemblyTitle("FreeBuildEVA")]
-[assembly: AssemblyVersion(FreeBuildEVA.Boot.Version + ".0")]
-[assembly: KSPAssembly("FreeBuildEVA", 0, 2, 2)]
+[assembly: AssemblyTitle("FreeLookEva")]
+[assembly: AssemblyVersion(FreeLookEva.Boot.Version + ".0")]
+[assembly: KSPAssembly("FreeLookEva", 0, 2, 2)]
 [assembly: KSPAssemblyDependency("FreeIva", 0, 2, 0)]
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	[KSPAddon(KSPAddon.Startup.MainMenu, true)]
 	public class Boot : MonoBehaviour
@@ -24,22 +24,26 @@ namespace FreeBuildEVA
 		void Start()
 		{
 			if (AssemblyLoader.loadedAssemblies.Any(a => a.assembly.GetName().Name == "ThroughTheEyes"))
-			{
-				// both would fight over the camera
-				Debug.LogWarning("[FreeBuildEVA] ThroughTheEyes is installed, which also does first person EVA. FreeBuildEVA stays off.");
-				PopupDialog.SpawnPopupDialog(new Vector2(.5f, .5f), new Vector2(.5f, .5f), "FreeBuildEVA", "FreeBuildEVA",
-					"ThroughTheEyes and FreeBuildEVA both do first person EVA, so FreeBuildEVA is off.\nRemove the ThroughTheEyes folder from GameData to use it.", "OK", false, HighLogic.UISkin);
-				return;
-			}
-			Go();
+				StayOff("ThroughTheEyes and FreeLookEva both do first person EVA", "ThroughTheEyes");
+			else if (AssemblyLoader.loadedAssemblies.Any(a => a.assembly.GetName().Name == "FreeBuildEVA" && a.assembly.GetName().Version < new Version(0, 3)))
+				StayOff("This FreeBuildEVA has the same first person EVA built in", "FreeBuildEVA");
+			else Go();
+		}
+
+		/// <summary>Both would fight over the camera.</summary>
+		static void StayOff(string why, string folder)
+		{
+			Debug.LogWarning("[FreeLookEva] " + why + ", so FreeLookEva stays off.");
+			PopupDialog.SpawnPopupDialog(new Vector2(.5f, .5f), new Vector2(.5f, .5f), "FreeLookEva", "FreeLookEva",
+				why + ", so FreeLookEva is off.\nRemove the " + folder + " folder from GameData to use it.", "OK", false, HighLogic.UISkin);
 		}
 
 		public static void Go()
 		{
 			if (harmony != null) return;
-			harmony = new Harmony("FreeBuildEVA");
+			harmony = new Harmony("FreeLookEva");
 			harmony.PatchAll(Assembly.GetExecutingAssembly());
-			Debug.Log("[FreeBuildEVA] " + Version + " ready");
+			Debug.Log("[FreeLookEva] " + Version + " ready");
 		}
 
 		public static void Stop() // for swapping in a new build while testing

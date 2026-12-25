@@ -4,7 +4,7 @@
 #   KSP="/path/to/Kerbal Space Program" ./build.sh
 #
 # Needs Mono's C# compiler (mcs), and a KSP 1.12 with FreeIva and Harmony installed to build against.
-# The finished mod ends up in build/GameData/FreeBuildEVA.
+# The finished mod ends up in build/GameData/FreeLookEva.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -23,10 +23,10 @@ for dll in mscorlib System System.Core Assembly-CSharp Assembly-CSharp-firstpass
 done
 
 version="$(sed -n 's/.*const string Version = "\(.*\)";.*/\1/p' Source/Boot.cs)"
-name="${NAME:-FreeBuildEVA}" # another name lets a test swap it into a running game
-out="${OUT:-build/GameData/FreeBuildEVA}"
+name="${NAME:-FreeLookEva}" # another name lets a test swap it into a running game
+out="${OUT:-build/GameData/FreeLookEva}"
 [ -n "${OUT:-}" ] || rm -rf build
 mkdir -p "$out/Plugins"
 mcs -target:library -optimize+ -warn:4 -nowarn:0649,0414 -nostdlib -noconfig "${refs[@]}" -out:"$out/Plugins/$name.dll" Source/*.cs
-for file in GameData/FreeBuildEVA/*.cfg README.md LICENSE; do [ -f "$file" ] && cp "$file" "$out/"; done
-echo "Built FreeBuildEVA $version in $out"
+for file in GameData/FreeLookEva/*.cfg README.md LICENSE; do [ -f "$file" ] && cp "$file" "$out/"; done
+echo "Built FreeLookEva $version in $out"

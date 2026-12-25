@@ -1,5 +1,6 @@
 ## 0.2.2
 
+- FreeLookEva is its own mod now. It started as FreeBuildEVA, and this version is the same as FreeBuildEVA 0.2.2, which had everything below.
 - Fixed a crash into something in space leaving the kerbal knocked out and spinning for good. Any key for moving brings them round again, and SAS stops the spin.
 
 ## 0.2.1

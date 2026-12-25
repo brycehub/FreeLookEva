@@ -1,4 +1,4 @@
-# FreeBuildEVA
+# FreeLookEva
 
 Go outside in Kerbal Space Program without letting go of [FreeIva](https://github.com/FirstPersonKSP/FreeIva)'s controls.
 
@@ -10,11 +10,11 @@ It's KSP's own EVA underneath, so the jetpack has its normal strength and uses i
 
 ![Floating above the clouds in first person](docs/orbit.jpg)
 
-It's the outside half of [FreeBuildIVA](https://github.com/brycehub/FreeBuildIVA), which lets you build the inside of your ships. Neither needs the other.
+It goes well with [FreeBuildIVA](https://github.com/brycehub/FreeBuildIVA), which lets you build the inside of your ships. Neither needs the other.
 
 ## Dependencies
 
-FreeBuildEVA doesn't work without these. They aren't in the download, so get them first:
+FreeLookEva doesn't work without these. They aren't in the download, so get them first:
 
 | Mod | Tested with | |
 |---|---|---|
@@ -23,14 +23,14 @@ FreeBuildEVA doesn't work without these. They aren't in the download, so get the
 
 With [CKAN](https://github.com/KSP-CKAN/CKAN), install FreeIva and Harmony 2.
 
-ThroughTheEyes does first person EVA too. With both installed, FreeBuildEVA stays off.
+ThroughTheEyes does first person EVA too, and [FreeBuildEVA](https://github.com/brycehub/FreeBuildEVA) up to 0.2.2 is the same mod as this one. With either of them installed, FreeLookEva stays off.
 
 ## Install
 
 You need KSP 1.12 and the dependencies above.
 
 1. Download the zip from [Releases](../../releases).
-2. Put the `FreeBuildEVA` folder from its `GameData` into your game's `GameData`.
+2. Put the `FreeLookEva` folder from its `GameData` into your game's `GameData`.
 
 ## Controls
 

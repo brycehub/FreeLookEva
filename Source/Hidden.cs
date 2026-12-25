@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	/// <summary>Keeps the kerbal's own body out of the view. It still throws a shadow, and still shows up in its portrait.</summary>
 	class Hidden

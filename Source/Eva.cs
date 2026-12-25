@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	/// <summary>The parts of KSP's KerbalEVA that aren't public.</summary>
 	static class Eva

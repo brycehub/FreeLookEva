@@ -1,6 +1,6 @@
 using System;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	public enum Start { FromInside, Always, Never }
 
@@ -13,7 +13,7 @@ namespace FreeBuildEVA
 		public static Settings Load()
 		{
 			var s = new Settings();
-			foreach (var node in GameDatabase.Instance.GetConfigNodes("FREEBUILDEVA"))
+			foreach (var node in GameDatabase.Instance.GetConfigNodes("FREELOOKEVA"))
 			{
 				node.TryGetEnum("firstPerson", ref s.FirstPerson, s.FirstPerson);
 				node.TryGetValue("sas", ref s.Sas);

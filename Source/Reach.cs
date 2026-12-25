@@ -3,7 +3,7 @@ using KSP.Localization;
 using UnityEngine;
 using Theirs = FreeIva.Settings;
 
-namespace FreeBuildEVA
+namespace FreeLookEva
 {
 	/// <summary>What you can use by looking at it: hatches (F) and outside seats (Y), from as close as inside.</summary>
 	public class Reach
