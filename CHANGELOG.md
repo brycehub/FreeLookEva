@@ -1,3 +1,8 @@
+## 0.2.1
+
+- Fixed the clouds for real: with Deferred installed they were blocky and smeared in first person, or covered the view. To hide the kerbal's body, the mod also hid things that Deferred and the clouds draw with.
+- The crosshair is gone again.
+
 ## 0.2.0
 
 - Volumetric clouds and Scatterer look right in first person. They went missing or covered the whole view.

@@ -340,7 +340,6 @@ namespace FreeBuildEVA
 		void OnGUI()
 		{
 			if (!Controls || MapView.MapIsEnabled || CameraManager.Instance.currentCameraMode != CameraManager.CameraMode.Flight) return;
-			if (Settings.Crosshair && !FlightDriver.Pause) Crosshair.Draw();
 			Controls_.Draw(this);
 		}
 	}

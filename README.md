@@ -8,18 +8,29 @@ Go outside in Kerbal Space Program without letting go of [FreeIva](https://githu
 
 It's KSP's own EVA underneath, so the jetpack has its normal strength and uses its normal fuel.
 
+![Floating above the clouds in first person](docs/orbit.jpg)
+
+It's the outside half of [FreeBuildIVA](https://github.com/brycehub/FreeBuildIVA), which lets you build the inside of your ships. Neither needs the other.
+
 ## Dependencies
+
+FreeBuildEVA doesn't work without these. They aren't in the download, so get them first:
 
 | Mod | Tested with | |
 |---|---|---|
 | **FreeIva** | 0.2.20.2 | [Download](https://github.com/FirstPersonKSP/FreeIva/releases) |
 | **Harmony 2** | 2.2.1.0 | [Download](https://github.com/KSPModdingLibs/HarmonyKSP/releases) |
 
+With [CKAN](https://github.com/KSP-CKAN/CKAN), install FreeIva and Harmony 2.
+
 ThroughTheEyes does first person EVA too. With both installed, FreeBuildEVA stays off.
 
 ## Install
 
-You need KSP 1.12 and the dependencies above. Put the `FreeBuildEVA` folder into your game's `GameData`.
+You need KSP 1.12 and the dependencies above.
+
+1. Download the zip from [Releases](../../releases).
+2. Put the `FreeBuildEVA` folder from its `GameData` into your game's `GameData`.
 
 ## Controls
 
@@ -41,9 +52,19 @@ The keys are FreeIva's. If you changed them in `FreeIva/settings.cfg`, they're c
 
 SAS needs the jetpack out, and costs a little of its fuel. With SAS off you keep spinning until you do something about it. In the outside view everything is KSP's own.
 
-Works with blackrack's volumetric clouds and Scatterer.
+Works with blackrack's volumetric clouds, Scatterer, Deferred and TUFX.
 
-`Settings.cfg` has a few options, like starting every EVA in first person, or hiding the crosshair.
+`Settings.cfg` has a few options, like starting every EVA in first person.
+
+Found something broken? [Open an issue](../../issues) with a picture and your `KSP.log`.
+
+## Building it yourself
+
+```bash
+KSP="/path/to/Kerbal Space Program" ./build.sh
+```
+
+Needs Mono's C# compiler. The finished mod ends up in `build/GameData`.
 
 ## License
 

@@ -40,7 +40,9 @@ namespace FreeBuildEVA
 		void Collect() // again now and then: a chute, a tool or a jetpack may have been added
 		{
 			next = Time.realtimeSinceStartup + 1;
-			foreach (var r in kerbal.GetComponentsInChildren<Renderer>(true)) if ((r is MeshRenderer || r is SkinnedMeshRenderer) && !renderers.ContainsKey(r)) renderers.Add(r, r.shadowCastingMode);
+			// KSP's camera hangs on the kerbal too, and visual mods (Deferred, volumetric clouds) hang things on the camera that they draw with. Those aren't the kerbal's
+			var camera = FlightCamera.fetch.transform;
+			foreach (var r in kerbal.GetComponentsInChildren<Renderer>(true)) if ((r is MeshRenderer || r is SkinnedMeshRenderer) && !renderers.ContainsKey(r) && !r.transform.IsChildOf(camera)) renderers.Add(r, r.shadowCastingMode);
 			Hide();
 		}
 
