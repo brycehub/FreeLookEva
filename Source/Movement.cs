@@ -28,8 +28,7 @@ namespace FreeBuildEVA
 			var target = Facing(view);
 			Eva.Forward[k] = target * Vector3.forward; Eva.Up[k] = target * Vector3.up;
 			// with an up and a down, forward stays level however far you look down
-			var push = view.Level ? ahead * keys.z + right * keys.x + up * keys.y : view.Look * keys;
-			Eva.Pack[k] = k.JetpackDeployed ? view.Hold.Push(view, k, push) : push;
+			Eva.Pack[k] = view.Level ? ahead * keys.z + right * keys.x + up * keys.y : view.Look * keys;
 		}
 
 		public static Vector3 Flat(Quaternion look, Vector3 up)

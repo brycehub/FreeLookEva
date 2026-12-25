@@ -7,7 +7,7 @@ namespace FreeBuildEVA
 {
 	/// <summary>
 	/// First person outside. Holds where you look, puts the camera in the kerbal's head, and decides when that starts and ends.
-	/// The kerbal's body follows the view: Movement.cs moves it, Hold.cs keeps it still.
+	/// The kerbal's body follows the view: Movement.cs moves it, Hold.cs keeps it from spinning.
 	/// </summary>
 	[KSPAddon(KSPAddon.Startup.Flight, false)]
 	public class View : MonoBehaviour
@@ -19,9 +19,11 @@ namespace FreeBuildEVA
 		/// <summary>There is an up and a down: yaw and pitch like walking around, no rolling.</summary>
 		public bool Level { get; private set; }
 		public Vector3 Up { get; private set; }
-		public readonly Hold Hold = new Hold();
 		public readonly Reach Reach = new Reach();
 		public bool PackWanted = true;
+		/// <summary>T switches it. It stays how you left it, also for the next time outside.</summary>
+		public bool Sas { get { return sas; } set { sas = value; sasChosen = true; } }
+		static bool sas, sasChosen;
 		public float LastSteer = -10;
 		public Vector2 Turning; // degrees per second, for tests: scripts have no mouse
 
@@ -30,8 +32,7 @@ namespace FreeBuildEVA
 		readonly HashSet<uint> firstPerson = new HashSet<uint>(); // and after switching between vessels
 		static readonly Field<InternalCamera, float> sensitivity = new Field<InternalCamera, float>("orbitSensitivity");
 		static readonly Field<InternalCamera, float> insideFov = new Field<InternalCamera, float>("currentFoV");
-		static readonly Field<FlightCamera, float> outsideNear = new Field<FlightCamera, float>("camera00DefaultNearClipPlane");
-		const float Near = .03f, WidestView = 100, NarrowestView = 20;
+		const float WidestView = 100, NarrowestView = 20;
 
 		readonly Hidden hidden = new Hidden();
 		Transform carrier; Quaternion carrierRotation;
@@ -48,6 +49,7 @@ namespace FreeBuildEVA
 		{
 			Instance = this;
 			Settings = Settings.Load();
+			if (!sasChosen) sas = Settings.Sas;
 			GameEvents.onCrewOnEva.Add(GoingOut);
 			GameEvents.onCrewBoardVessel.Add(GoingIn);
 			GameEvents.onVesselChange.Add(OnVesselChange);
@@ -112,14 +114,13 @@ namespace FreeBuildEVA
 		public void Enter(KerbalEVA k, Quaternion look)
 		{
 			if (Kerbal != null) Leave();
-			Kerbal = k; Look = look; boarding = null; carrier = null; roll = 0; PackWanted = true; relock = false; menuFor = null;
+			Kerbal = k; Look = look; boarding = null; carrier = null; roll = back = 0; PackWanted = true; relock = false; menuFor = null;
 			var c = FlightCamera.fetch;
 			fov = fovBefore = c.FieldOfView;
 			firstPerson.Add(id = k.part.flightID);
 			Up = -FlightGlobals.getGeeForceAtPosition(k.transform.position).normalized;
 			Level = HasUp(); free = Level ? 0 : 1;
 			hidden.Start(k);
-			if (Settings.Sas) k.vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, true);
 			if (!MapView.MapIsEnabled) CameraMouseLook.SetMouseLook(true);
 			Debug.Log("[FreeBuildEVA] first person: " + k.part.partInfo.title);
 		}
@@ -141,7 +142,6 @@ namespace FreeBuildEVA
 		void Release(FlightCamera c)
 		{
 			CameraMouseLook.SetMouseLook(false);
-			foreach (var x in c.cameras) if (x.name == "Camera 00") x.nearClipPlane = outsideNear[c];
 			if (CameraManager.Instance == null || CameraManager.Instance.currentCameraMode != CameraManager.CameraMode.Flight) return; // the flight is over, or you're inside
 			c.SetFoV(fovBefore);
 			// from behind the kerbal, looking the same way
@@ -171,6 +171,8 @@ namespace FreeBuildEVA
 			Lights(v);
 			if (!Controls) return;
 
+			if (Keys.Free && GameSettings.SAS_TOGGLE.GetKeyDown()) Sas = !Sas;
+			if (Kerbal.vessel.ActionGroups[KSPActionGroup.SAS] != Sas) Kerbal.vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, Sas); // for mods that look at it
 			if (GameSettings.EVA_TogglePack.GetKeyDown()) PackWanted = !Kerbal.JetpackDeployed;
 			else if (Settings.JetpackInSpace && PackWanted && !Level && Kerbal.HasJetpack && !Kerbal.JetpackDeployed && Eva.Floating(Kerbal)) Kerbal.ToggleJetpack();
 
@@ -239,7 +241,7 @@ namespace FreeBuildEVA
 
 		static bool PopupDialogOpen() { return PopupDialogController.Instance != null && PopupDialogController.PopupDialogCanvas != null && PopupDialogController.PopupDialogCanvas.GetComponentInChildren<PopupDialog>() != null; }
 
-		/// <summary>The SAS and RCS lights next to the navball.</summary>
+		/// <summary>The RCS light next to the navball.</summary>
 		void Lights(Vessel v)
 		{
 			if (v.evaController != null && v.evaController.Ready && v.ActionGroups[KSPActionGroup.RCS] != v.evaController.JetpackDeployed) v.ActionGroups.SetGroup(KSPActionGroup.RCS, v.evaController.JetpackDeployed);
@@ -276,9 +278,38 @@ namespace FreeBuildEVA
 			c.transform.position = Vector3.Lerp(onBody, around, Kerbal.isRagdoll ? 0 : free);
 			c.transform.rotation = Look;
 			if (c.FieldOfView != fov) c.SetFoV(fov);
-			foreach (var x in c.cameras) if (x.name == "Camera 00" && x.nearClipPlane != Near) x.nearClipPlane = Near;
+			c.transform.position -= Look * Vector3.forward * StepBack(c);
 			hidden.Lamp(Look);
 		}
+
+		/// <summary>
+		/// KSP's flight camera doesn't draw what's closer than about 20 cm, so right against a wall you'd look through it. The camera moves back inside the helmet by as much as it takes.
+		/// Drawing closer things instead is no option: volumetric clouds and Scatterer work out distances from that setting, and break when it's smaller.
+		/// </summary>
+		float StepBack(FlightCamera c)
+		{
+			var cam = c.mainCamera;
+			float near = cam.nearClipPlane + .02f, up = Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad), side = up * cam.aspect, wanted = 0;
+			var eyes = c.transform.position;
+			var ahead = Look * Vector3.forward;
+			RaycastHit hit;
+			for (int again = 0; again < 5; ++again) // from further back the view is wider where the wall is, so look again from there
+			{
+				float more = 0;
+				for (int x = -2; x <= 2; ++x) for (int y = -1; y <= 1; ++y)
+				{
+					var ray = Look * new Vector3(x * .5f * side, y * up, 1); // 1 m ahead
+					if (Physics.Raycast(eyes - ahead * wanted, ray, out hit, near * ray.magnitude, Solid, QueryTriggerInteraction.Ignore)) more = Mathf.Max(more, near - hit.distance / ray.magnitude);
+				}
+				if (more < .002f || wanted == Furthest) break;
+				wanted = Mathf.Min(wanted + more, Furthest);
+			}
+			if (wanted > 0 && Physics.Raycast(eyes, -ahead, out hit, wanted + .05f, Solid, QueryTriggerInteraction.Ignore)) wanted = Mathf.Max(0, hit.distance - .05f);
+			return back = wanted > back ? wanted : Mathf.MoveTowards(back, wanted, Time.deltaTime);
+		}
+		static readonly int Solid = (LayerUtil.DefaultEquivalent | 1 << 15) & ~(1 << 17); // parts, buildings and the ground, but not your own body
+		const float Furthest = .3f; // still inside the helmet or the jetpack
+		float back;
 
 		void HoldAtHatch(FlightCamera c)
 		{
@@ -294,18 +325,23 @@ namespace FreeBuildEVA
 			c.transform.rotation = boarding.transform.rotation * boardingRotation;
 		}
 
-		/// <summary>What the view turns along with: the ladder you're on, the ship SAS holds you to, or your own spinning body.</summary>
+		/// <summary>What the view turns along with: the ladder you're on, or your own body when nothing keeps that from spinning.</summary>
 		void Carry()
 		{
 			Transform now = null;
 			if (Eva.OnLadder[Kerbal] && Kerbal.LadderPart != null) now = Kerbal.LadderPart.transform;
-			else if (!Level) now = Hold.Steady(this) ? (Hold.TurnsAlong ? Hold.Ship.vessel.transform : null) : Kerbal.transform;
+			else if (!Level) now = Hold.Steady(this) ? null : Kerbal.transform;
 			if (now != null && now == carrier) Look = now.rotation * Quaternion.Inverse(carrierRotation) * Look;
 			carrier = now;
 			if (now != null) carrierRotation = now.rotation;
 			Look = Quaternion.Normalize(Look);
 		}
 
-		void OnGUI() { if (Controls && !MapView.MapIsEnabled && CameraManager.Instance.currentCameraMode == CameraManager.CameraMode.Flight) Controls_.Draw(this); }
+		void OnGUI()
+		{
+			if (!Controls || MapView.MapIsEnabled || CameraManager.Instance.currentCameraMode != CameraManager.CameraMode.Flight) return;
+			if (Settings.Crosshair && !FlightDriver.Pause) Crosshair.Draw();
+			Controls_.Draw(this);
+		}
 	}
 }

@@ -9,8 +9,7 @@ namespace FreeBuildEVA
 		public Start FirstPerson = Start.FromInside;
 		public bool Sas = true;
 		public bool JetpackInSpace = true;
-		public float HoldDistance = 200;
-		public float HoldSpeed = 30;
+		public bool Crosshair = true;
 
 		public static Settings Load()
 		{
@@ -20,8 +19,7 @@ namespace FreeBuildEVA
 				node.TryGetEnum("firstPerson", ref s.FirstPerson, s.FirstPerson);
 				node.TryGetValue("sas", ref s.Sas);
 				node.TryGetValue("jetpackInSpace", ref s.JetpackInSpace);
-				node.TryGetValue("holdDistance", ref s.HoldDistance);
-				node.TryGetValue("holdSpeed", ref s.HoldSpeed);
+				node.TryGetValue("crosshair", ref s.Crosshair);
 			}
 			return s;
 		}

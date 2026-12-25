@@ -1,5 +1,6 @@
 using System.Collections;
 using HarmonyLib;
+using KSP.UI.Screens.Flight;
 using UnityEngine;
 
 namespace FreeBuildEVA
@@ -51,7 +52,7 @@ namespace FreeBuildEVA
 		static bool Prefix(KerbalEVA __instance)
 		{
 			if (!View.Is(__instance)) return true;
-			Eva.Turn[__instance] = View.Instance.Hold.Turn(View.Instance, __instance);
+			Eva.Turn[__instance] = Hold.Turn(View.Instance, __instance);
 			return false;
 		}
 	}
@@ -78,19 +79,26 @@ namespace FreeBuildEVA
 	}
 
 	[HarmonyPatch(typeof(FlightInputHandler), "Update")]
-	static class SasKeyPatch // on EVA KSP has the SAS key switch a setting nobody can see. In first person it's SAS.
+	static class SasKeyPatch // on EVA KSP has the SAS key switch a setting for its own camera. In first person the key is View's, and that setting stays as it was
 	{
 		static void Prefix(out bool __state) { __state = GameSettings.EVA_ROTATE_ON_MOVE; }
-		static void Postfix(bool __state)
+		static void Postfix(bool __state) { if (View.Instance != null && View.Instance.Controls) GameSettings.EVA_ROTATE_ON_MOVE = __state; }
+	}
+
+	[HarmonyPatch(typeof(SASDisplay), "LateUpdate")]
+	static class SasLightPatch // and on EVA the SAS light shows that same setting, not SAS
+	{
+		static readonly System.Action<SASDisplay, string> show = (System.Action<SASDisplay, string>)System.Delegate.CreateDelegate(typeof(System.Action<SASDisplay, string>), AccessTools.Method(typeof(SASDisplay), "SetNewState"));
+		static bool Prefix(SASDisplay __instance)
 		{
-			if (GameSettings.EVA_ROTATE_ON_MOVE == __state || View.Instance == null || !View.Instance.Controls) return;
-			GameSettings.EVA_ROTATE_ON_MOVE = __state;
-			View.Instance.Kerbal.vessel.ActionGroups.ToggleGroup(KSPActionGroup.SAS);
+			if (View.Instance == null || !View.Instance.Controls) return true;
+			show(__instance, View.Instance.Sas ? "On" : "Off");
+			return false;
 		}
 	}
 
 	[HarmonyPatch(typeof(VesselAutopilot), "Update")]
-	static class AutopilotPatch // a kerbal has no autopilot. Its SAS light belongs to Hold.cs, this would switch it off again
+	static class AutopilotPatch // a kerbal has no autopilot. Its SAS belongs to View.cs, this would switch it off again
 	{
 		static bool Prefix(VesselAutopilot __instance) { return !(View.Instance != null && __instance.Vessel != null && __instance.Vessel.isEVA); }
 	}

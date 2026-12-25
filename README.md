@@ -4,7 +4,7 @@ Go outside in Kerbal Space Program without letting go of [FreeIva](https://githu
 
 - **Straight through the hatch.** Get up, open the hatch with F, and you're outside in first person, still looking the same way. F on the hatch brings you back in, standing behind it.
 - **The same keys.** Mouse, WASD, Shift and Ctrl, Q and E work outside like they do inside: walking, hopping on the Mun, ladders and flying.
-- **SAS and RCS for a kerbal.** The jetpack stops you from spinning and drifting when you let go of the keys. Near a ship you stay still next to it, also when it turns slowly. Above the ground you come down softly.
+- **SAS and RCS for a kerbal.** With SAS on, the jetpack stops you from spinning and keeps you facing where you look. Moving is up to you: let go of the keys and you coast.
 
 It's KSP's own EVA underneath, so the jetpack has its normal strength and uses its normal fuel.
 
@@ -39,9 +39,11 @@ The keys are FreeIva's. If you changed them in `FreeIva/settings.cfg`, they're c
 | C | outside view and back |
 | Mouse wheel | zoom |
 
-With SAS off you coast and keep spinning until you do something about it. In the outside view everything is KSP's own.
+SAS needs the jetpack out, and costs a little of its fuel. With SAS off you keep spinning until you do something about it. In the outside view everything is KSP's own.
 
-`Settings.cfg` has a few options, like starting every EVA in first person.
+Works with blackrack's volumetric clouds and Scatterer.
+
+`Settings.cfg` has a few options, like starting every EVA in first person, or hiding the crosshair.
 
 ## License
 

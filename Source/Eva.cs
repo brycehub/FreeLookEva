@@ -23,6 +23,5 @@ namespace FreeBuildEVA
 		public static bool Floating(KerbalEVA k) { return k.fsm != null && k.fsm.CurrentState != null && k.fsm.CurrentState == k.st_idle_fl; }
 
 		/// <summary>The strongest push the jetpack can give right now, in m/s².</summary>
-		public static float PackAcceleration(KerbalEVA k) { return k.linPower * k.thrustPercentage * .01f / Mathf.Max((float)k.part.mass, .01f); }
 	}
 }
