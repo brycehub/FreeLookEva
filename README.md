@@ -31,7 +31,7 @@ With [CKAN](https://github.com/KSP-CKAN/CKAN), install FreeIva and Harmony 2.
 ## Doesn't work with
 
 - **ThroughTheEyes**: it does first person EVA too.
-- **[FreeBuildEVA](https://github.com/brycehub/FreeBuildEVA) up to 0.2.2**: it's this same mod under its old name.
+- **FreeBuildEVA up to 0.2.2**: it's this same mod under its old name.
 
 With either of them installed, FreeLookEva stays off.
 
