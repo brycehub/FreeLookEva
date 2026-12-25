@@ -2,6 +2,8 @@
 
 Go outside in Kerbal Space Program without letting go of [FreeIva](https://github.com/FirstPersonKSP/FreeIva)'s controls.
 
+> **FreeLookEva doesn't work together with ThroughTheEyes.** Both put the camera in the kerbal's head on EVA, so you can only use one of them. Remove the `ThroughTheEyes` folder from `GameData` first. If it's still there, FreeLookEva stays off and tells you when the game starts.
+
 - **Straight through the hatch.** Get up, open the hatch with F, and you're outside in first person, still looking the same way. F on the hatch brings you back in, standing behind it.
 - **The same keys.** Mouse, WASD, Shift and Ctrl, Q and E work outside like they do inside: walking, hopping on the Mun, ladders and flying.
 - **SAS and RCS for a kerbal.** With SAS on, the jetpack stops you from spinning and keeps you facing where you look. Moving is up to you: let go of the keys and you coast.
@@ -23,14 +25,20 @@ FreeLookEva doesn't work without these. They aren't in the download, so get them
 
 With [CKAN](https://github.com/KSP-CKAN/CKAN), install FreeIva and Harmony 2.
 
-ThroughTheEyes does first person EVA too, and [FreeBuildEVA](https://github.com/brycehub/FreeBuildEVA) up to 0.2.2 is the same mod as this one. With either of them installed, FreeLookEva stays off.
+## Doesn't work with
+
+- **ThroughTheEyes**: it does first person EVA too.
+- **[FreeBuildEVA](https://github.com/brycehub/FreeBuildEVA) up to 0.2.2**: it's this same mod under its old name.
+
+With either of them installed, FreeLookEva stays off.
 
 ## Install
 
 You need KSP 1.12 and the dependencies above.
 
-1. Download the zip from [Releases](../../releases).
-2. Put the `FreeLookEva` folder from its `GameData` into your game's `GameData`.
+1. If you have ThroughTheEyes, remove its folder from `GameData`.
+2. Download the zip from [Releases](../../releases).
+3. Put the `FreeLookEva` folder from its `GameData` into your game's `GameData`.
 
 ## Controls
 
