@@ -22,6 +22,5 @@ namespace FreeLookEva
 		public static bool OnGround(KerbalEVA k) { return touching(k); }
 		public static bool Floating(KerbalEVA k) { return k.fsm != null && k.fsm.CurrentState != null && k.fsm.CurrentState == k.st_idle_fl; }
 
-		/// <summary>The strongest push the jetpack can give right now, in m/s².</summary>
 	}
 }

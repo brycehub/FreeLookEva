@@ -1,3 +1,8 @@
+## 0.3.0
+
+- You're in the suit now. The helmet frames your view, and when you look down it fades and you see your own body: hands, boots and all, in whichever suit you're wearing. `body` and `helmet` in `Settings.cfg` switch them off.
+- Get knocked over and the view tumbles along with your head, until you're back up. `tumble = false` keeps it level.
+
 ## 0.2.2
 
 - FreeLookEva is its own mod now. It started as FreeBuildEVA, and this version is the same as FreeBuildEVA 0.2.2, which had everything below.

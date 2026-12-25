@@ -46,7 +46,19 @@ namespace FreeLookEva
 			Hide();
 		}
 
-		void Hide() { foreach (var r in renderers) if (r.Key != null) r.Key.shadowCastingMode = ShadowCastingMode.ShadowsOnly; }
+		/// <summary>For the picture of your own suit: everything but the face, which you're looking out of.</summary>
+		public void Dress(bool body, bool helmet)
+		{
+			foreach (var r in renderers)
+			{
+				if (r.Key == null) continue;
+				string name = r.Key.name, on = r.Key.transform.parent == null ? "" : r.Key.transform.parent.name;
+				bool face = on.StartsWith("head0") || name.Contains("kerbalGirl_mesh"); // his and hers are named differently
+				r.Key.shadowCastingMode = face || (on.Contains("helmet") ? !helmet : !body) ? ShadowCastingMode.ShadowsOnly : r.Value;
+			}
+		}
+
+		public void Hide() { foreach (var r in renderers) if (r.Key != null) r.Key.shadowCastingMode = ShadowCastingMode.ShadowsOnly; }
 		void Show() { foreach (var r in renderers) if (r.Key != null) r.Key.shadowCastingMode = r.Value; }
 
 		bool Portrait(Camera c) { return kerbal != null && (c == kerbal.kerbalCam00 || c == kerbal.kerbalCam01 || c == kerbal.kerbalPortraitCamera); }

@@ -6,9 +6,14 @@ Go outside in Kerbal Space Program without letting go of [FreeIva](https://githu
 
 - **Straight through the hatch.** Get up, open the hatch with F, and you're outside in first person, still looking the same way. F on the hatch brings you back in, standing behind it.
 - **The same keys.** Mouse, WASD, Shift and Ctrl, Q and E work outside like they do inside: walking, hopping on the Mun, ladders and flying.
+- **You're in the suit.** The helmet frames your view, and looking down you see your own hands, body and boots. Get knocked over and you tumble along.
 - **SAS and RCS for a kerbal.** With SAS on, the jetpack stops you from spinning and keeps you facing where you look. Moving is up to you: let go of the keys and you coast.
 
 ![Floating above the clouds in first person](docs/orbit.jpg)
+
+| | |
+|---|---|
+| ![Looking out through the helmet at the space center](docs/helmet.jpg) | ![Looking down at your own hands on a ladder on the Mun](docs/ladder.jpg) |
 
 It goes well with [FreeBuildIVA](https://github.com/brycehub/FreeBuildIVA), which lets you build the inside of your ships. Neither needs the other.
 
@@ -62,7 +67,7 @@ Hit something too hard and the kerbal is knocked out, like always in KSP. Press 
 
 Works with blackrack's volumetric clouds, Scatterer, Deferred and TUFX.
 
-`Settings.cfg` has a few options, like starting every EVA in first person.
+`Settings.cfg` has a few options, like starting every EVA in first person, or leaving out the helmet, the body or the tumbling.
 
 Found something broken? [Open an issue](../../issues) with a picture and your `KSP.log`.
 

@@ -35,6 +35,7 @@ namespace FreeLookEva
 		const float WidestView = 100, NarrowestView = 20;
 
 		readonly Hidden hidden = new Hidden();
+		Suit suit;
 		Transform carrier; Quaternion carrierRotation;
 		float fov, fovBefore, roll, free; // free: 0 = eyes on the body, 1 = eyes turn around the middle of the body
 		bool relock, building, looking, away;
@@ -121,6 +122,7 @@ namespace FreeLookEva
 			Up = -FlightGlobals.getGeeForceAtPosition(k.transform.position).normalized;
 			Level = HasUp(); free = Level ? 0 : 1;
 			hidden.Start(k);
+			if (Settings.Body || Settings.Helmet) { suit = new Suit(hidden); suit.Start(c); }
 			if (!MapView.MapIsEnabled) CameraMouseLook.SetMouseLook(true);
 			Debug.Log("[FreeLookEva] first person: " + k.part.partInfo.title);
 		}
@@ -129,6 +131,7 @@ namespace FreeLookEva
 		public void Leave(bool holdCamera = false)
 		{
 			if ((object)Kerbal == null) return;
+			if (suit != null) { suit.Stop(); suit = null; }
 			hidden.Stop();
 			if (!holdCamera && Kerbal != null && Kerbal.vessel != null && Kerbal.vessel.isEVA) Kerbal.vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, false); // the outside view is all KSP's
 			Kerbal = null; carrier = null;
@@ -207,7 +210,7 @@ namespace FreeLookEva
 			roll = Mathf.MoveTowards(roll, Level ? 0 : Keys.Roll * Theirs.RollSpeed, Theirs.RollAcceleration * Time.deltaTime);
 			if (turn != Vector2.zero || roll != 0) LastSteer = Time.time;
 
-			if (!Level) { Look = Look * Quaternion.Euler(-turn.y, turn.x, roll * Time.deltaTime); return; }
+			if (!Level || Tumbling) { Look = Look * Quaternion.Euler(-turn.y, turn.x, roll * Time.deltaTime); return; }
 
 			Look = Quaternion.AngleAxis(turn.x, Up) * Look;
 			float pitch = Mathf.Asin(Mathf.Clamp(Vector3.Dot(Look * Vector3.forward, Up), -1, 1)) * Mathf.Rad2Deg, wanted = Mathf.Clamp(pitch + turn.y, -88, 88);
@@ -280,6 +283,7 @@ namespace FreeLookEva
 			if (c.FieldOfView != fov) c.SetFoV(fov);
 			c.transform.position -= Look * Vector3.forward * StepBack(c);
 			hidden.Lamp(Look);
+			if (suit != null && !MapView.MapIsEnabled) suit.Take(Kerbal, onBody, Look, Settings);
 		}
 
 		/// <summary>
@@ -307,7 +311,7 @@ namespace FreeLookEva
 			if (wanted > 0 && Physics.Raycast(eyes, -ahead, out hit, wanted + .05f, Solid, QueryTriggerInteraction.Ignore)) wanted = Mathf.Max(0, hit.distance - .05f);
 			return back = wanted > back ? wanted : Mathf.MoveTowards(back, wanted, Time.deltaTime);
 		}
-		static readonly int Solid = (LayerUtil.DefaultEquivalent | 1 << 15) & ~(1 << 17); // parts, buildings and the ground, but not your own body
+		public static readonly int Solid = (LayerUtil.DefaultEquivalent | 1 << 15) & ~(1 << 17); // parts, buildings and the ground, but not your own body
 		const float Furthest = .3f; // still inside the helmet or the jetpack
 		float back;
 
@@ -325,11 +329,15 @@ namespace FreeLookEva
 			c.transform.rotation = boarding.transform.rotation * boardingRotation;
 		}
 
-		/// <summary>What the view turns along with: the ladder you're on, or your own body when nothing keeps that from spinning.</summary>
+		/// <summary>Knocked out, and the view goes wherever the head goes. It levels out by itself once you're back up.</summary>
+		bool Tumbling { get { return Settings.Tumble && Kerbal.isRagdoll && hidden.Head != null; } }
+
+		/// <summary>What the view turns along with: your head while you fall over, the ladder you're on, or your own body when nothing keeps that from spinning.</summary>
 		void Carry()
 		{
 			Transform now = null;
-			if (Eva.OnLadder[Kerbal] && Kerbal.LadderPart != null) now = Kerbal.LadderPart.transform;
+			if (Tumbling) now = hidden.Head;
+			else if (Eva.OnLadder[Kerbal] && Kerbal.LadderPart != null) now = Kerbal.LadderPart.transform;
 			else if (!Level) now = Hold.Steady(this) ? null : Kerbal.transform;
 			if (now != null && now == carrier) Look = now.rotation * Quaternion.Inverse(carrierRotation) * Look;
 			carrier = now;
