@@ -52,6 +52,8 @@ The keys are FreeIva's. If you changed them in `FreeIva/settings.cfg`, they're c
 
 SAS needs the jetpack out, and costs a little of its fuel. With SAS off you keep spinning until you do something about it. In the outside view everything is KSP's own.
 
+Hit something too hard and the kerbal is knocked out, like always in KSP. Press any key for moving to come round.
+
 Works with blackrack's volumetric clouds, Scatterer, Deferred and TUFX.
 
 `Settings.cfg` has a few options, like starting every EVA in first person.

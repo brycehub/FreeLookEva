@@ -1,3 +1,7 @@
+## 0.2.2
+
+- Fixed a crash into something in space leaving the kerbal knocked out and spinning for good. Any key for moving brings them round again, and SAS stops the spin.
+
 ## 0.2.1
 
 - Fixed the clouds for real: with Deferred installed they were blocky and smeared in first person, or covered the view. To hide the kerbal's body, the mod also hid things that Deferred and the clouds draw with.

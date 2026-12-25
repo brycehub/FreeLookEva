@@ -10,7 +10,7 @@ using UnityEngine;
 
 [assembly: AssemblyTitle("FreeBuildEVA")]
 [assembly: AssemblyVersion(FreeBuildEVA.Boot.Version + ".0")]
-[assembly: KSPAssembly("FreeBuildEVA", 0, 2, 1)]
+[assembly: KSPAssembly("FreeBuildEVA", 0, 2, 2)]
 [assembly: KSPAssemblyDependency("FreeIva", 0, 2, 0)]
 
 namespace FreeBuildEVA
@@ -18,7 +18,7 @@ namespace FreeBuildEVA
 	[KSPAddon(KSPAddon.Startup.MainMenu, true)]
 	public class Boot : MonoBehaviour
 	{
-		public const string Version = "0.2.1";
+		public const string Version = "0.2.2";
 		static Harmony harmony;
 
 		void Start()

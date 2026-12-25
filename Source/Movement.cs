@@ -13,6 +13,11 @@ namespace FreeBuildEVA
 			Eva.ManualAxis[k] = false;
 			Eva.Chute[k] = new Vector3(keys.z, keys.x, 0);
 
+			if (k.isRagdoll) // knocked out: KSP lets the kerbal come round once it's asked to walk, also in space. Any key for moving will do
+			{
+				Eva.Walk[k] = keys != Vector3.zero || Keys.Roll != 0 ? (view.Look * (keys + Vector3.forward * .01f)).normalized : Vector3.zero;
+				return;
+			}
 			if (Eva.OnLadder[k]) // up and down with either pair of keys
 			{
 				Eva.Climb[k] = k.transform.up * Mathf.Clamp(keys.y + keys.z, -1, 1) + k.transform.right * keys.x;
