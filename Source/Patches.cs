@@ -108,13 +108,14 @@ namespace FreeLookEva
 	{
 		static void Postfix(KerbalEVA __instance, ref IEnumerator __result, float standoff, Part fromPart, Transform airlockTrf) { if (View.Is(__instance)) __result = FloatOut(__instance, standoff, fromPart, airlockTrf); }
 
-		/// <summary>KSP keeps you at the hatch for a second, facing it. This does the same for a moment only, facing the way you look.</summary>
+		/// <summary>KSP keeps you at the hatch for a second, facing it. This does the same for a moment only, facing the way you look, or like KSP has you when there's a ladder to grab.</summary>
 		static IEnumerator FloatOut(KerbalEVA k, float standoff, Part from, Transform airlock)
 		{
 			foreach (var c in k.characterColliders) c.isTrigger = true;
+			var facing = Quaternion.Inverse(airlock.rotation) * k.transform.rotation;
 			for (float end = Time.realtimeSinceStartup + .4f; Time.realtimeSinceStartup < end && airlock != null && from != null && View.Is(k);)
 			{
-				k.transform.rotation = Movement.Facing(View.Instance);
+				k.transform.rotation = View.Instance.FloatingOut ? Movement.Facing(View.Instance) : airlock.rotation * facing;
 				k.transform.position = airlock.position + airlock.rotation * (Vector3.back * standoff);
 				var body = k.GetComponent<Rigidbody>();
 				body.velocity = from.Rigidbody.GetPointVelocity(k.transform.position);

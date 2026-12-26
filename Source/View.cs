@@ -19,6 +19,8 @@ namespace FreeLookEva
 		/// <summary>There is an up and a down: yaw and pitch like walking around, no rolling.</summary>
 		public bool Level { get; private set; }
 		public Vector3 Up { get; private set; }
+		/// <summary>You left through a hatch in space: the body goes with the view from the start, and not the other way round.</summary>
+		public bool FloatingOut { get; private set; }
 		public readonly Reach Reach = new Reach();
 		public bool PackWanted = true;
 		/// <summary>T switches it. It stays how you left it, also for the next time outside.</summary>
@@ -78,12 +80,14 @@ namespace FreeLookEva
 			bool inside = mode == CameraManager.CameraMode.IVA || mode == CameraManager.CameraMode.Internal;
 			if (Settings.FirstPerson == Start.Never || (Settings.FirstPerson == Start.FromInside && !inside)) return;
 
-			// you keep looking where you were looking through the hatch
-			Enter(k, inside ? FlightCamera.fetch.transform.rotation : Quaternion.AngleAxis(180, k.transform.up) * k.transform.rotation);
+			var from = e.from == null ? null : e.from.vessel;
+			bool floats = from != null && !from.LandedOrSplashed && !Falling(k.transform.position);
+			if (floats) k.autoGrabLadderOnStart = false;
+			// floating out you keep looking where you were looking through the hatch, and your body turns along (LeavingPatch). Otherwise KSP decides which way you face, mostly to the ladder
+			Enter(k, !floats ? k.transform.rotation : inside ? FlightCamera.fetch.transform.rotation : Quaternion.AngleAxis(180, k.transform.up) * k.transform.rotation);
+			FloatingOut = floats;
 			if (inside && InternalCamera.Instance != null) fov = Mathf.Clamp(insideFov[InternalCamera.Instance], NarrowestView, WidestView);
 			if (inside) fovBefore = FlightCamera.fetch.fovDefault;
-			var from = e.from == null ? null : e.from.vessel;
-			if (from != null && !from.LandedOrSplashed && !Falling(k.transform.position)) k.autoGrabLadderOnStart = false; // you float out
 		}
 
 		void GoingIn(GameEvents.FromToAction<Part, Part> e)
@@ -103,19 +107,22 @@ namespace FreeLookEva
 			if (Kerbal != null && Kerbal.vessel != v && !(v != null && !v.isEVA && !Kerbal.Ready)) Leave();
 			var k = v == null ? null : v.evaController;
 			if (k == null || k == Kerbal || k.part == null) return;
-			if (firstPerson.Contains(k.part.flightID)) Enter(k, k.transform.rotation);
+			if (firstPerson.Contains(k.part.flightID)) Enter(k);
 		}
 
 		void OnConstruction(bool open) // needs the mouse and a view of the kerbal
 		{
 			if (open && Controls) { building = true; Leave(); }
-			else if (!open && building) { building = false; var v = FlightGlobals.ActiveVessel; if (v != null && v.evaController != null) Enter(v.evaController, FlightCamera.fetch.transform.rotation); }
+			else if (!open && building) { building = false; var v = FlightGlobals.ActiveVessel; if (v != null && v.evaController != null) Enter(v.evaController); }
 		}
 
-		public void Enter(KerbalEVA k, Quaternion look)
+		/// <summary>Starts looking the way the helmet faces.</summary>
+		public void Enter(KerbalEVA k) { Enter(k, k.transform.rotation); }
+
+		void Enter(KerbalEVA k, Quaternion look)
 		{
 			if (Kerbal != null) Leave();
-			Kerbal = k; Look = look; boarding = null; carrier = null; roll = back = 0; PackWanted = true; relock = false; menuFor = null;
+			Kerbal = k; Look = look; boarding = null; carrier = null; roll = back = 0; PackWanted = true; relock = FloatingOut = false; menuFor = null;
 			var c = FlightCamera.fetch;
 			fov = fovBefore = c.FieldOfView;
 			firstPerson.Add(id = k.part.flightID);
@@ -162,14 +169,14 @@ namespace FreeLookEva
 			if (v == null) return;
 			if (remembered != 0 && FlightGlobals.ready && !v.packed && (v.evaController == null || v.evaController.Ready))
 			{
-				if (v.evaController != null && v.evaController.part.flightID == remembered && !View.Is(v.evaController)) Enter(v.evaController, v.evaController.transform.rotation);
+				if (v.evaController != null && v.evaController.part.flightID == remembered && !View.Is(v.evaController)) Enter(v.evaController);
 				remembered = 0;
 			}
 
 			if (v.evaController != null && !building && GameSettings.CAMERA_MODE.GetKeyDown() && !GameSettings.MODIFIER_KEY.GetKey() && !MapView.MapIsEnabled && !FlightDriver.Pause)
 			{
 				if (Controls) { firstPerson.Remove(Kerbal.part.flightID); Leave(); }
-				else if (v.evaController.Ready) Enter(v.evaController, FlightCamera.fetch.transform.rotation);
+				else if (v.evaController.Ready) Enter(v.evaController);
 			}
 			Lights(v);
 			if (!Controls) return;
@@ -332,11 +339,15 @@ namespace FreeLookEva
 		/// <summary>Knocked out, and the view goes wherever the head goes. It levels out by itself once you're back up.</summary>
 		bool Tumbling { get { return Settings.Tumble && Kerbal.isRagdoll && hidden.Head != null; } }
 
-		/// <summary>What the view turns along with: your head while you fall over, the ladder you're on, or your own body when nothing keeps that from spinning.</summary>
+		/// <summary>KSP is still putting you in place outside, or turning you to a ladder you just grabbed.</summary>
+		bool BeingTurned { get { return Kerbal.Ready ? Kerbal.fsm != null && Kerbal.fsm.CurrentState == Kerbal.st_ladder_acquire : !FloatingOut; } }
+
+		/// <summary>What the view turns along with: your head while you fall over, your body while KSP turns that, the ladder you're on, or your own body when nothing keeps that from spinning.</summary>
 		void Carry()
 		{
 			Transform now = null;
 			if (Tumbling) now = hidden.Head;
+			else if (BeingTurned) now = Kerbal.transform; // or you'd look at the back of your helmet
 			else if (Eva.OnLadder[Kerbal] && Kerbal.LadderPart != null) now = Kerbal.LadderPart.transform;
 			else if (!Level) now = Hold.Steady(this) ? null : Kerbal.transform;
 			if (now != null && now == carrier) Look = now.rotation * Quaternion.Inverse(carrierRotation) * Look;

@@ -4,7 +4,7 @@ Go outside in Kerbal Space Program without letting go of [FreeIva](https://githu
 
 > **FreeLookEva doesn't work together with ThroughTheEyes.** Both put the camera in the kerbal's head on EVA, so you can only use one of them. Remove the `ThroughTheEyes` folder from `GameData` first. If it's still there, FreeLookEva stays off and tells you when the game starts.
 
-- **Straight through the hatch.** Get up, open the hatch with F, and you're outside in first person, still looking the same way. F on the hatch brings you back in, standing behind it.
+- **Straight through the hatch.** Get up, open the hatch with F, and you're outside in first person. In space you keep looking the same way, and on a landed ship you face the ladder. F on the hatch brings you back in, standing behind it.
 - **The same keys.** Mouse, WASD, Shift and Ctrl, Q and E work outside like they do inside: walking, hopping on the Mun, ladders and flying.
 - **You're in the suit.** The helmet frames your view, and looking down you see your own hands, body and boots. Get knocked over and you tumble along.
 - **SAS and RCS for a kerbal.** With SAS on, the jetpack stops you from spinning and keeps you facing where you look. Moving is up to you: let go of the keys and you coast.

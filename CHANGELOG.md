@@ -1,3 +1,8 @@
+## 0.3.2
+
+- You always start looking the way your helmet faces. Leaving a landed ship onto its ladder, you started out looking at the back of the helmet. The same goes for C from the outside view, and for grabbing a ladder from the side.
+- The helmet is closed at the bottom. Zoomed out and looking down, the neck ring was missing and you could see the ground through the hole.
+
 ## 0.3.1
 
 - The helmet stays when you look down, instead of fading. It tilts along with your head, so you still see your body through the glass.
