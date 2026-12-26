@@ -23,16 +23,12 @@ FreeLookEva doesn't work without these. They aren't in the download, so get them
 
 | Mod | Tested with | |
 |---|---|---|
-| **FreeIva** | 0.2.20.2 | [Download](https://github.com/FirstPersonKSP/FreeIva/releases) |
-| **Harmony 2** | 2.2.1.0 | [Download](https://github.com/KSPModdingLibs/HarmonyKSP/releases) |
+| **FreeIva** | [Download](https://github.com/FirstPersonKSP/FreeIva/releases) |
+| **Harmony 2** | [Download](https://github.com/KSPModdingLibs/HarmonyKSP/releases) |
 
 With [CKAN](https://github.com/KSP-CKAN/CKAN), install FreeIva and Harmony 2.
 
-## Doesn't work with
-
 - **ThroughTheEyes**: it does first person EVA too.
-- **FreeBuildEVA up to 0.2.2**: it's this same mod under its old name.
-
 With either of them installed, FreeLookEva stays off.
 
 ## Install
