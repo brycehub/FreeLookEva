@@ -8,15 +8,16 @@ namespace FreeLookEva
 	class Hidden
 	{
 		readonly Dictionary<Renderer, ShadowCastingMode> renderers = new Dictionary<Renderer, ShadowCastingMode>(); // and how they were
+		readonly HashSet<Renderer> face = new HashSet<Renderer>();
+		readonly List<Renderer> all = new List<Renderer>();
 		KerbalEVA kerbal;
-		float next;
 		Quaternion lamp; bool hasLamp;
 		public Transform Head;
 		public Vector3 Eyes = new Vector3(0, .3f, .05f);
 
 		public void Start(KerbalEVA k)
 		{
-			kerbal = k; next = 0; hasLamp = false;
+			kerbal = k; hasLamp = false;
 			Head = Find(k.transform, "bn_headPivot_a01") ?? k.helmetTransform;
 			Camera.onPreCull += Before; Camera.onPostRender += After;
 			Collect();
@@ -27,7 +28,7 @@ namespace FreeLookEva
 			Camera.onPreCull -= Before; Camera.onPostRender -= After;
 			Show();
 			if (hasLamp && kerbal != null && kerbal.headLamp != null) kerbal.headLamp.transform.rotation = kerbal.transform.rotation * lamp;
-			renderers.Clear(); kerbal = null; hasLamp = false;
+			renderers.Clear(); face.Clear(); all.Clear(); kerbal = null; hasLamp = false;
 		}
 
 		static Transform Find(Transform t, string name)
@@ -37,12 +38,17 @@ namespace FreeLookEva
 			return null;
 		}
 
-		void Collect() // again now and then: a chute, a tool or a jetpack may have been added
+		void Collect() // every frame: other mods add things right after you step outside, like Lonapse's eyelids, and those shouldn't show for even a moment
 		{
-			next = Time.realtimeSinceStartup + 1;
 			// KSP's camera hangs on the kerbal too, and visual mods (Deferred, volumetric clouds) hang things on the camera that they draw with. Those aren't the kerbal's
 			var camera = FlightCamera.fetch.transform;
-			foreach (var r in kerbal.GetComponentsInChildren<Renderer>(true)) if ((r is MeshRenderer || r is SkinnedMeshRenderer) && !renderers.ContainsKey(r) && !r.transform.IsChildOf(camera)) renderers.Add(r, r.shadowCastingMode);
+			kerbal.GetComponentsInChildren(true, all);
+			foreach (var r in all)
+			{
+				if (renderers.ContainsKey(r) || !(r is MeshRenderer || r is SkinnedMeshRenderer) || r.transform.IsChildOf(camera)) continue;
+				renderers.Add(r, r.shadowCastingMode);
+				if (OfFace(r.transform)) face.Add(r);
+			}
 			Hide();
 		}
 
@@ -53,11 +59,18 @@ namespace FreeLookEva
 			foreach (var r in renderers)
 			{
 				if (r.Key == null) continue;
-				string name = r.Key.name, on = r.Key.transform.parent == null ? "" : r.Key.transform.parent.name;
-				bool face = on.StartsWith("head0") || name.Contains("kerbalGirl_mesh"); // his and hers are named differently
+				string on = r.Key.transform.parent == null ? "" : r.Key.transform.parent.name;
 				bool ofHelmet = on.Contains("helmet") || (helmetOn && r.Key == kerbal.neckringMesh); // the ring closes the helmet from below
-				r.Key.shadowCastingMode = face || !(ofHelmet ? helmet : body) ? ShadowCastingMode.ShadowsOnly : r.Value;
+				r.Key.shadowCastingMode = face.Contains(r.Key) || !(ofHelmet ? helmet : body) ? ShadowCastingMode.ShadowsOnly : r.Value;
 			}
+		}
+
+		// the face, and whatever other mods hang on it: Lonapse gives the eyes lids and lashes
+		bool OfFace(Transform t)
+		{
+			for (; t != null && t != kerbal.transform; t = t.parent)
+				if (t.name.Contains("kerbalGirl_mesh") || (t.parent != null && t.parent.name.StartsWith("head0"))) return true; // hers and his are named differently
+			return false;
 		}
 
 		public void Hide() { foreach (var r in renderers) if (r.Key != null) r.Key.shadowCastingMode = ShadowCastingMode.ShadowsOnly; }
@@ -70,7 +83,7 @@ namespace FreeLookEva
 		/// <summary>The headlamp shines where you look.</summary>
 		public void Lamp(Quaternion look)
 		{
-			if (Time.realtimeSinceStartup > next) Collect();
+			Collect();
 			var l = kerbal.headLamp;
 			if (l == null) return;
 			if (!hasLamp) { lamp = Quaternion.Inverse(kerbal.transform.rotation) * l.transform.rotation; hasLamp = true; }

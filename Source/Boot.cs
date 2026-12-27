@@ -10,7 +10,7 @@ using UnityEngine;
 
 [assembly: AssemblyTitle("FreeLookEva")]
 [assembly: AssemblyVersion(FreeLookEva.Boot.Version + ".0")]
-[assembly: KSPAssembly("FreeLookEva", 0, 3, 3)]
+[assembly: KSPAssembly("FreeLookEva", 0, 3, 4)]
 [assembly: KSPAssemblyDependency("FreeIva", 0, 2, 0)]
 
 namespace FreeLookEva
@@ -18,7 +18,7 @@ namespace FreeLookEva
 	[KSPAddon(KSPAddon.Startup.MainMenu, true)]
 	public class Boot : MonoBehaviour
 	{
-		public const string Version = "0.3.3";
+		public const string Version = "0.3.4";
 		static Harmony harmony;
 
 		void Start()

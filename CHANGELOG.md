@@ -1,3 +1,7 @@
+## 0.3.4
+
+- With Lonapse installed, your kerbal's eyelids and lashes hung in front of you in first person. They're hidden now, together with the rest of the face. From the outside and in the portraits they're still there.
+
 ## 0.3.3
 
 - Fixed the headlamp making the helmet see-through, with the ground showing dark in it. Any lamp shining on your suit did that, a ship's lights too.
