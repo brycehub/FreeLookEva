@@ -1,3 +1,8 @@
+## 0.3.3
+
+- Fixed the headlamp making the helmet see-through, with the ground showing dark in it. Any lamp shining on your suit did that, a ship's lights too.
+- Your own headlamp doesn't shine through into the helmet anymore. It still lights up your body when you look down.
+
 ## 0.3.2
 
 - You always start looking the way your helmet faces. Leaving a landed ship onto its ladder, you started out looking at the back of the helmet. The same goes for C from the outside view, and for grabbing a ladder from the side.

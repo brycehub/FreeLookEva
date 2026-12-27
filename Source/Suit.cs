@@ -19,12 +19,14 @@ namespace FreeLookEva
 		const float OldNod = 50; // the old suit's helmet sits lower, and has to cover the neck
 		const float Nod = 12; // degrees. The helmet is solid below the glass and would hide your whole body, so beyond this it tilts along with your head
 		readonly Hidden body;
-		readonly CommandBuffer lay = new CommandBuffer { name = "FreeLookEva suit" };
+		readonly CommandBuffer lay = new CommandBuffer { name = "FreeLookEva suit" }, solid = new CommandBuffer { name = "FreeLookEva solid suit" };
 		readonly List<Renderer> others = new List<Renderer>();
 		Camera close, main;
 		readonly RenderTexture[] pictures = new RenderTexture[2]; // the body, and the helmet that goes over it
 		readonly Material[] over = new Material[2];
 		readonly bool[] fresh = new bool[2]; // an old picture mustn't stay on the screen
+		Material whole; Mesh sheet;
+		Light[] lamps; int[] shinesOn; KerbalEVA lampsOf; // the headlamp
 		float sun = 1, nextLook; bool shaded;
 		bool ready, laid;
 
@@ -40,6 +42,7 @@ namespace FreeLookEva
 			close.clearFlags = CameraClearFlags.SolidColor; close.backgroundColor = Color.clear;
 			close.nearClipPlane = Closest; close.farClipPlane = Furthest; close.cullingMask = 1 << Kerbals;
 			for (int i = 0; i < 2; ++i) over[i] = new Material(Shader.Find("Sprites/Default"));
+			MakeSolid();
 			Camera.onPreRender += Before; Camera.onPostRender += After;
 		}
 
@@ -54,7 +57,25 @@ namespace FreeLookEva
 				if (over[i] != null) Object.Destroy(over[i]);
 				pictures[i] = null; over[i] = null;
 			}
+			if (whole != null) Object.Destroy(whole);
+			if (sheet != null) Object.Destroy(sheet);
+			whole = null; sheet = null;
 			close = null; ready = false;
+		}
+
+		/// <summary>
+		/// Every lamp that shines on the suit draws it once more on top, and adds to how solid it is as well: with one headlamp the picture is 200% solid, and laying it over the world takes the world away from it.
+		/// So behind everything solid goes a sheet that sets that back to 100%, and leaves the colours alone. Before the glass, which has to stay see-through.
+		/// </summary>
+		void MakeSolid()
+		{
+			whole = new Material(Shader.Find("Hidden/Internal-Colored"));
+			whole.SetColor("_Color", new Color(0, 0, 0, 1));
+			whole.SetInt("_SrcBlend", (int)BlendMode.OneMinusDstAlpha); whole.SetInt("_DstBlend", (int)BlendMode.One); // (1 - solid) + solid
+			whole.SetInt("_ZTest", (int)CompareFunction.Greater); whole.SetInt("_ZWrite", 0); whole.SetInt("_Cull", (int)CullMode.Off); // only where there's something in front of it
+			const float far = Furthest * .98f, wide = Furthest * 100;
+			sheet = new Mesh { name = "FreeLookEva sheet", vertices = new[] { new Vector3(-wide, -wide, far), new Vector3(-wide, wide, far), new Vector3(wide, wide, far), new Vector3(wide, -wide, far) }, colors = new[] { Color.white, Color.white, Color.white, Color.white }, triangles = new[] { 0, 1, 2, 0, 2, 3 } };
+			close.AddCommandBuffer(CameraEvent.AfterForwardOpaque, solid);
 		}
 
 		/// <summary>Takes the pictures, from where the head is. The flight camera may be somewhere else: further back at a wall, or on its way around the body in space.</summary>
@@ -84,7 +105,13 @@ namespace FreeLookEva
 				if (light != null) light.intensity = normal * sun;
 				// the body no further than straight down, there's only the neck to see
 				if (settings.Body) Picture(0, eyes + (k.transform.forward * Lean + k.transform.up * Rise) * lean, look * Quaternion.Euler(Mathf.Clamp(91 - down, 0, Tilt) * lean, 0, 0));
-				if (settings.Helmet) Picture(1, eyes + tilted * new Vector3(0, High, -Back), tilted);
+				if (settings.Helmet)
+				{
+					if (lampsOf != k) { lampsOf = k; lamps = k.headLamp == null ? new Light[0] : k.headLamp.GetComponentsInChildren<Light>(true); shinesOn = new int[lamps.Length]; }
+					for (int i = 0; i < lamps.Length; ++i) if (lamps[i] != null) { shinesOn[i] = lamps[i].cullingMask; lamps[i].cullingMask &= ~(1 << Kerbals); } // it's on the outside, but would shine right through
+					try { Picture(1, eyes + tilted * new Vector3(0, High, -Back), tilted); }
+					finally { for (int i = 0; i < lamps.Length; ++i) if (lamps[i] != null) lamps[i].cullingMask = shinesOn[i]; }
+				}
 				ready = true;
 			}
 			finally // whatever happens, the rest of the game gets its light and kerbals back
@@ -108,6 +135,7 @@ namespace FreeLookEva
 			body.Dress(i == 0, i == 1);
 			close.transform.position = from; close.transform.rotation = look;
 			close.targetTexture = p;
+			solid.Clear(); solid.DrawMesh(sheet, close.transform.localToWorldMatrix, whole);
 			close.Render();
 			fresh[i] = true;
 		}
